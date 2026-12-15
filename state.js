@@ -1,0 +1,54 @@
+// ==================== GLOBALER ZUSTAND (ALLE VERÄNDERLICHEN VARIABLEN AN EINER STELLE) ====================
+
+// ==================== VARIABLEN ====================
+let map;
+
+let currentLayer;
+
+let markers = [];
+
+let tempMarkerData = null;
+
+let routeMode = false;
+
+let routePoints = [];
+
+let tempPolyline = null;
+
+let tempRouteMarkers = []; // Array für die temporären Punkt-Marker
+
+let waitingForType = false;
+
+let clickedPosition = null;
+
+// Tourpaket-System
+let currentGroup = null; // { id, name, items: [], mainRoute: {} }
+
+let groupMode = false;
+
+let tempGroupPreviewMarkers = []; // Temporäre Marker/Linien für Tourpaket-Vorschau
+
+let tourpaketHighlightLayers = []; // Temporäre Hervorhebungs-Layer
+
+let isAdminLoggedIn = false;
+
+let markerSuggestions = []; // Vorschläge von Nutzern
+
+let editingMarkerId = null; // ID des Markers der gerade bearbeitet wird
+
+// Debounce-Variable für showGroupOnMap
+let showGroupOnMapRunning = false;
+
+let searchTimeout;
+
+// Debounce-Variable für previewTourpaket
+let previewTourpaketRunning = false;
+
+// Variable für temporäre Vorschau-Marker
+let previewMarker = null;
+
+let previewPolyline = null;
+
+let previewMarkers = []; // Array für mehrere Marker bei Strecken
+
+let currentPreviewId = null;
