@@ -87,3 +87,11 @@ const mapLayers = {
         maxZoom: 17
     })
 };
+
+// ==================== FOTO-HOSTING: CLOUDINARY (Phase 1) ====================
+// Gratis-Konto ohne Kreditkarte. Beide Werte stehen im Cloudinary-Dashboard (siehe Anleitung).
+// Der Upload-Preset muss "Unsigned" sein, damit Uploads direkt aus dem Browser funktionieren.
+const CLOUDINARY = {
+    cloudName: 'kxkkyk1y',
+    uploadPreset: 'mtb_unsigned'
+};
