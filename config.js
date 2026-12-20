@@ -18,6 +18,7 @@ const firebaseConfig = {
 // NOTIZ: db (database) ist die Firestore-Datenbank
 // Firestore = NoSQL Cloud-Datenbank (speichert Daten als "Dokumente" in "Collections")
 let db = null;
+let auth = null;   // Firebase Authentication (Admin-Login)
 
 try {
     firebase.initializeApp(firebaseConfig);
@@ -30,11 +31,16 @@ try {
     alert('⚠️ Firebase-Verbindung fehlgeschlagen. Offline-Modus aktiv.');
 }
 
-// Admin-System
-// ⚠️ ACHTUNG: Passwort im Klartext (für Testing)
-// TODO: Später zu Firebase Authentication wechseln für echte Sicherheit!
-const ADMIN_CODE = 'FA2526'; // Admin-Passwort für Facharbeit
+// Authentication separat starten, damit ein Fehler hier die Datenbank nicht beeinträchtigt
+try {
+    auth = firebase.auth();
+} catch (error) {
+    console.error('❌ Firebase Authentication nicht verfügbar:', error);
+}
 
+// Admin-System
+// Der Admin-Login läuft über Firebase Authentication (E-Mail + Passwort).
+// Wer Admin ist, legen die Firestore-Regeln fest (siehe firebase/firestore.rules) – nicht dieser Code.
 const ADMIN_EMAIL = 'Lenardo.krueger@icloud.com';
 
 // ==================== MARKER-TYPEN & KONFIGURATION ====================

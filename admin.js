@@ -44,27 +44,58 @@ function deleteMarker(id) {
 
 // ==================== ADMIN FUNKTIONEN ====================
 
+// Admin-Login über Firebase Authentication (E-Mail + Passwort).
+// WICHTIG: Die eigentliche Sicherheit liegen in den Firestore-Regeln, nicht in diesem Browser-Code.
 function showAdminLogin() {
+    // Schon angemeldet (die Anmeldung bleibt nach dem Neuladen erhalten)? Dann direkt ins Dashboard
+    if (isAdminLoggedIn) {
+        openAdminDashboard();
+        return;
+    }
     document.getElementById('adminLoginOverlay').classList.add('active');
-    document.getElementById('adminCodeInput').value = '';
-    document.getElementById('adminCodeInput').focus();
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('adminEmailInput').focus();
 }
 
 function closeAdminLogin() {
     document.getElementById('adminLoginOverlay').classList.remove('active');
 }
 
-function checkAdminCode() {
-    const code = document.getElementById('adminCodeInput').value;
-
-    if (code === ADMIN_CODE) {
+async function adminSignIn() {
+    if (!auth) {
+        alert('⚠️ Anmeldung nicht verfügbar: Firebase Authentication konnte nicht geladen werden.');
+        return;
+    }
+    const email = document.getElementById('adminEmailInput').value.trim();
+    const password = document.getElementById('adminPasswordInput').value;
+    if (!email || !password) {
+        alert('⚠️ Bitte E-Mail und Passwort eingeben.');
+        return;
+    }
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
         isAdminLoggedIn = true;
         closeAdminLogin();
         openAdminDashboard();
-    } else {
-        alert('❌ Falscher Code!');
-        document.getElementById('adminCodeInput').value = '';
+    } catch (error) {
+        console.error('Login-Fehler:', error.code);
+        alert(error.code === 'auth/too-many-requests'
+            ? '⚠️ Zu viele Versuche. Bitte warte kurz und probiere es dann nochmal.'
+            : '❌ Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.');
+        document.getElementById('adminPasswordInput').value = '';
     }
+}
+
+async function adminSignOut() {
+    try {
+        if (auth) await auth.signOut();
+    } catch (error) {
+        console.error('Abmelden fehlgeschlagen:', error);
+    }
+    isAdminLoggedIn = false;
+    if (suggestionsUnsubscribe) { suggestionsUnsubscribe(); suggestionsUnsubscribe = null; }
+    markerSuggestions = [];
+    closeAdminDashboard();
 }
 
 function openAdminDashboard() {
@@ -87,7 +118,8 @@ function switchAdminTab(tabName) {
     const tabButton = Array.from(document.querySelectorAll('.admin-tab')).find(btn => 
         btn.textContent.includes(tabName === 'suggestions' ? 'Vorschläge' : 
                                  tabName === 'markers' ? 'Alle Marker' : 
-                                 tabName === 'stats' ? 'Statistiken' : 'Backup')
+                                 tabName === 'stats' ? 'Statistiken' : 
+                                 tabName === 'datamodel' ? 'Datenmodell' : 'Backup')
     );
     if (tabButton) {
         tabButton.classList.add('active');
@@ -105,6 +137,8 @@ function switchAdminTab(tabName) {
         // Tourpakete zählen (Marker mit groupId)
         const uniqueGroups = new Set(markers.filter(m => m.groupId).map(m => m.groupId));
         document.getElementById('statsTourpaketCount').textContent = uniqueGroups.size;
+    } else if (tabName === 'datamodel') {
+        renderDataModelTab();
     }
 }
 
