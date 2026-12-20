@@ -18,14 +18,22 @@ document.addEventListener('DOMContentLoaded', () => {
         // Besucher-Zähler erhöhen (für Statistiken)
         trackPageView();
 
-        // Admin-Code-Eingabe mit Enter-Taste
-        // NOTIZ: keypress Event = reagiert auf Tastatur-Eingaben
-        const adminCodeInput = document.getElementById('adminCodeInput');
-        if (adminCodeInput) {
-            adminCodeInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') checkAdminCode();
+        // Anmeldestatus verfolgen (Firebase merkt sich die Anmeldung auch nach dem Neuladen)
+        if (auth) {
+            auth.onAuthStateChanged((user) => {
+                isAdminLoggedIn = !!user;
             });
         }
+
+        // Admin-Login mit Enter-Taste bestätigen
+        ['adminEmailInput', 'adminPasswordInput'].forEach(id => {
+            const input = document.getElementById(id);
+            if (input) {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') adminSignIn();
+                });
+            }
+        });
     }, 100);
 });
 

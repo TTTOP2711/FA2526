@@ -94,7 +94,8 @@ function loadSuggestionsFromStorage() {
     }
 
     // ECHTZEIT-LISTENER für Vorschläge
-    db.collection('suggestions')
+    if (suggestionsUnsubscribe) suggestionsUnsubscribe();   // alten Listener beenden, sonst stapeln sie sich
+    suggestionsUnsubscribe = db.collection('suggestions')
         .where('status', '==', 'pending')
         .onSnapshot((snapshot) => {
             console.log('🔄 Vorschläge-Änderung erkannt von Firebase');

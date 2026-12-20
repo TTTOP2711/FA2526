@@ -31,6 +31,7 @@ let tempGroupPreviewMarkers = []; // Temporäre Marker/Linien für Tourpaket-Vor
 let tourpaketHighlightLayers = []; // Temporäre Hervorhebungs-Layer
 
 let isAdminLoggedIn = false;
+let suggestionsUnsubscribe = null;   // beendet den Echtzeit-Listener der Vorschläge
 
 let markerSuggestions = []; // Vorschläge von Nutzern
 
@@ -52,3 +53,10 @@ let previewPolyline = null;
 let previewMarkers = []; // Array für mehrere Marker bei Strecken
 
 let currentPreviewId = null;
+
+// Neues Datenmodell (Phase 1): wird von loadModelData() in model.js gefüllt
+let modelData = { places: [], trails: [], pois: [] };
+
+// Migration: letzter Trockenlauf (wird von "Migration ausführen" verwendet)
+let lastMigrationPlan = null;
+let lastTestPhoto = null;
