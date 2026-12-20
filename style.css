@@ -786,22 +786,6 @@ body {
     text-align: center;
 }
 
-.admin-code-input {
-    width: 100%;
-    padding: 1rem;
-    font-size: 1.5rem;
-    text-align: center;
-    border: 2px solid var(--secondary-green);
-    border-radius: 8px;
-    margin-bottom: 1rem;
-    letter-spacing: 0.5rem;
-}
-
-.admin-code-input:focus {
-    outline: none;
-    border-color: var(--primary-green);
-}
-
 /* Admin Dashboard */
 .admin-dashboard {
     display: none;
@@ -1034,3 +1018,21 @@ body {
     }
 }
 
+
+/* ==================== ADMIN: DATENMODELL-TAB (Phase 1) ==================== */
+.dm-box { background-color: var(--light-beige); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+.dm-box h4 { margin-top: 0; color: var(--primary-green); }
+.dm-box p { margin-bottom: 1rem; }
+.dm-box select { width: 100%; padding: 0.6rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem; }
+.dm-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0; }
+.dm-actions .btn { flex: 1; min-width: 160px; margin-bottom: 0; }
+.dm-output { margin-top: 1rem; font-size: 0.9rem; }
+.dm-output ul { margin: 0.5rem 0 0 1.2rem; }
+.dm-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.8rem; }
+.dm-count { background: var(--white); padding: 0.8rem; border-radius: 8px; text-align: center; }
+.dm-count strong { display: block; font-size: 1.6rem; color: var(--secondary-green); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ==================== ADMIN-LOGIN (Firebase Authentication) ==================== */
+.admin-login-input { width: 100%; padding: 0.9rem; font-size: 1rem; border: 2px solid var(--secondary-green); border-radius: 8px; margin-bottom: 0.8rem; }
+.admin-login-input:focus { outline: none; border-color: var(--primary-green); }
