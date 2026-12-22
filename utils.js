@@ -47,3 +47,9 @@ function escapeHtml(value) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
+
+// 850 → "850 m", 1250 → "1,3 km"
+function formatLength(meters) {
+    if (!meters) return '0 m';
+    return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+}

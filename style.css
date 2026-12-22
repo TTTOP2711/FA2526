@@ -1036,3 +1036,16 @@ body {
 /* ==================== ADMIN-LOGIN (Firebase Authentication) ==================== */
 .admin-login-input { width: 100%; padding: 0.9rem; font-size: 1rem; border: 2px solid var(--secondary-green); border-radius: 8px; margin-bottom: 0.8rem; }
 .admin-login-input:focus { outline: none; border-color: var(--primary-green); }
+
+/* ==================== KARTE: NEUE OBJEKTE (Phase 2) ==================== */
+.mtb-icon { background: none; border: none; }
+.mtb-badge { display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); color: #fff; line-height: 1; transition: transform 0.15s; }
+.mtb-badge:hover { transform: scale(1.12); }
+.mtb-badge.selected { border-color: var(--accent-orange); box-shadow: 0 0 0 4px rgba(217,115,22,0.45), 0 2px 6px rgba(0,0,0,0.35); transform: scale(1.12); }
+.mtb-badge-lg { width: 42px; height: 42px; font-size: 22px; }
+.mtb-badge-md { width: 34px; height: 34px; font-size: 18px; }
+.mtb-badge-sm { width: 26px; height: 26px; font-size: 14px; }
+.mtb-cluster { width: 44px; height: 44px; border-radius: 50%; background: var(--secondary-green); color: #fff; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; }
+.mtb-popup { min-width: 180px; }
+.mtb-popup h3 { margin: 0 0 0.3rem 0; font-size: 1rem; color: var(--primary-green); }
+.mtb-popup p { margin: 0.2rem 0; font-size: 0.85rem; }

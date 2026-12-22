@@ -64,6 +64,9 @@ async function performSearch(query) {
         });
     });
 
+    // 2b. Neue Objekte (Parks, Werkstätten, Strecken, Punkte)
+    searchModelItems(lowerQuery).forEach(r => results.push(r));
+
     // 3. Geocoding-Suche (Städte/Orte)
     // NOTIZ: fetch() = moderne Web API für HTTP-Requests (ersetzt jQuery.ajax)
     // await = wartet bis fetch() fertig ist (sonst würde Code sofort weiterlaufen!)
@@ -134,6 +137,7 @@ function displaySearchResults(results) {
                 <div class="search-result-title">
                     ${escapeHtml(result.title)}
                     ${result.type === 'marker' ? '<span class="search-result-type">Eigener Marker</span>' : ''}
+                            ${result.type === 'item' ? '<span class="search-result-type" style="background-color: #8b5cf6;">' + result.badge + '</span>' : ''}
                     ${result.type === 'location' ? '<span class="search-result-type" style="background-color: #3b82f6;">Ort</span>' : ''}
                     ${result.type === 'coordinates' ? '<span class="search-result-type" style="background-color: #d97316;">Koordinaten</span>' : ''}
                 </div>
@@ -151,7 +155,9 @@ function displaySearchResults(results) {
 function selectSearchResult(index) {
     const result = window.searchResults[index];
 
-    if (result.type === 'marker') {
+    if (result.type === 'item') {
+        selectItem(result.itemType, result.itemId);
+    } else if (result.type === 'marker') {
         // Zu eigenem Marker zoomen
         if (result.isRoute) {
             focusMarker(null, null, true, result.markerId);

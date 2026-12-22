@@ -103,7 +103,7 @@ function addMarkerToMap(markerData) {
             color: color,
             weight: weight,
             opacity: zoom < 10 ? 0.5 : 0.8
-        }).addTo(map);
+        }).addTo(legacyLayer);
 
         const popupContent = `
             <div style="min-width: 200px;">
@@ -150,7 +150,7 @@ function addMarkerToMap(markerData) {
             iconAnchor: [iconSize[0]/2, iconSize[1]]
         });
 
-        const marker = L.marker([markerData.lat, markerData.lng], { icon: customIcon }).addTo(map);
+        const marker = L.marker([markerData.lat, markerData.lng], { icon: customIcon }).addTo(legacyLayer);
         const popupContent = `
             <div style="min-width: 200px;">
                 <h3 style="color: ${typeConfig.color}; margin: 0 0 10px 0;">${typeConfig.icon} ${escapeHtml(markerData.name)}</h3>
@@ -251,10 +251,7 @@ function focusMarker(lat, lng, isRoute, id) {
 }
 
 function reloadMap() {
-    map.eachLayer(layer => {
-        if (layer instanceof L.Marker || layer instanceof L.Polyline) {
-            map.removeLayer(layer);
-        }
-    });
-    markers.forEach(m => addMarkerToMap(m));
+    // Nur die ALTEN Marker neu zeichnen (die neuen Objekte verwaltet map-layers.js)
+    legacyLayer.clearLayers();
+    markers.filter(m => !migratedLegacyIds.has(m.firebaseId)).forEach(m => addMarkerToMap(m));
 }

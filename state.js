@@ -60,3 +60,11 @@ let modelData = { places: [], trails: [], pois: [] };
 // Migration: letzter Trockenlauf (wird von "Migration ausführen" verwendet)
 let lastMigrationPlan = null;
 let lastTestPhoto = null;
+
+// Neue Objekte auf der Karte (Phase 2)
+let legacyLayer = null, placesCluster = null, trailsLayer = null, poisLayer = null;
+let mapObjects = { place: {}, trail: {}, poi: {}, anchor: {} };   // Karten-Symbole nach Typ und ID
+let selectedItem = null;      // { type: 'place' | 'trail' | 'poi', id }
+let itemPopup = null;
+let modelRenderTimer = null;
+let migratedLegacyIds = new Set();   // alte Marker, die schon migriert sind (werden nicht mehr gezeichnet)

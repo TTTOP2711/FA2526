@@ -11,7 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Grund: Gibt Browser Zeit alle externen Scripte (Leaflet, Firebase) zu laden
     setTimeout(() => {
         initMap();                  // Karte initialisieren
-        loadMarkersFromStorage();   // Daten aus Firebase/LocalStorage laden
+        initModelLayers();          // Ebenen für Parks, Strecken, Punkte (neues Datenmodell)
+        loadMarkersFromStorage();   // alte Marker aus Firebase/LocalStorage laden
+        startModelListeners();      // neue Objekte (places, trails, pois) in Echtzeit laden
         setupEventListeners();      // Event-Listener für Buttons etc. registrieren
         updateMarkerList();         // Sidebar-Liste aktualisieren
 
