@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = genau ein Konto (Firebase Authentication).
+    // Die UID steht in der Firebase Console unter Authentication → Users.
+    // Wichtig: die UID prüfen, nicht nur "angemeldet" – sonst könnte sich jeder selbst ein Konto anlegen.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'eI4Jxi3GjuhXNYgmSIB0TAMJYwz1';
+    }
+
+    // Veröffentlichte Inhalte: alle dürfen lesen, nur der Admin darf schreiben
+    match /markers/{id} { allow read: if true; allow write: if isAdmin(); }  // altes Modell
+    match /places/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /trails/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /pois/{id}    { allow read: if true; allow write: if isAdmin(); }
+
+    // Vorschläge: jeder darf einen NEUEN einreichen (mit Grenzen),
+    // lesen, ändern und löschen darf nur der Admin
+    match /suggestions/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.status == 'pending'
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 200
+                    && request.resource.data.get('description', '') is string
+                    && request.resource.data.get('description', '').size() <= 5000
+                    && request.resource.data.get('items', []).size() <= 100;
+    }
+
+    // Besucherzähler: Besucher dürfen ihn nur um genau 1 erhöhen, lesen darf nur der Admin
+    match /stats/pageviews {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['count', 'lastVisit'])
+                    && request.resource.data.count == 1
+                    && request.resource.data.lastVisit is string;
+      allow update: if request.resource.data.keys().hasOnly(['count', 'lastVisit'])
+                    && request.resource.data.count == resource.data.count + 1
+                    && request.resource.data.lastVisit is string;
+    }
+
+    // Alles andere ist gesperrt
+  }
+}
