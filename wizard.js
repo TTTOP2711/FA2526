@@ -149,13 +149,58 @@ function addressBlockHtml(a) {
         `<div class="wf-row2">${fText('wf-city', '', a.city, { placeholder: 'Ort' })}${fText('wf-country', '', a.country, { placeholder: 'Land' })}</div></div>`;
 }
 
-function parkSelectHtml() {
+const PARK_SEARCH_RADIUS_M = 20000;   // Parks werden nur im Umkreis von 20 km um den Start der Strecke angeboten
+
+// Parks im Umkreis, die zur Suche passen (Name oder Ort), nach Entfernung sortiert
+function nearbyParks(query) {
     const start = draft.trails[0].points[0];
-    const parks = publishedList(modelData.places).filter(p => p.kind === 'park' && Number.isFinite(p.lat) && Number.isFinite(p.lng))
-        .map(p => ({ p: p, d: distanceMeters(start, [p.lat, p.lng]) })).sort((a, b) => a.d - b.d).slice(0, 25);
-    if (!parks.length) return '';
-    return fSelect('wf-targetPlace', 'Gehört die Strecke zu einem Park?', draft.targetPlaceId || '',
-        [['', 'Nein, freistehende Strecke']].concat(parks.map(x => [x.p.id, `${x.p.name} (${formatLength(x.d)} entfernt)`])));
+    const q = (query || '').trim().toLowerCase();
+    return publishedList(modelData.places)
+        .filter(p => p.kind === 'park' && Number.isFinite(p.lat) && Number.isFinite(p.lng))
+        .map(p => ({ p: p, d: distanceMeters(start, [p.lat, p.lng]) }))
+        .filter(x => x.d <= PARK_SEARCH_RADIUS_M &&
+            (!q || (x.p.name || '').toLowerCase().includes(q) || ((x.p.address && x.p.address.city) || '').toLowerCase().includes(q)))
+        .sort((a, b) => a.d - b.d);
+}
+
+function parkResultsHtml(query) {
+    const found = nearbyParks(query);
+    if (!found.length) return `<p class="wf-empty">${query ? 'Keine Treffer' : 'Kein Park'} im Umkreis von 20 km.</p>`;
+    return found.slice(0, 6).map(x => {
+        const city = x.p.address && x.p.address.city ? escapeHtml(x.p.address.city) + ' · ' : '';
+        return `<button type="button" class="row-btn" data-act="park-pick" data-id="${escapeHtml(x.p.id)}">` +
+            `<span class="row-icon">${placeStyle(x.p).icon}</span>` +
+            `<span class="row-text"><strong>${escapeHtml(x.p.name)}</strong><small>${city}${formatLength(x.d)} entfernt</small></span></button>`;
+    }).join('') + (found.length > 6 ? `<p class="wf-empty">… und ${found.length - 6} weitere. Tippe einen Namen, um zu suchen.</p>` : '');
+}
+
+function parkPickerHtml() {
+    const label = 'Gehört die Strecke zu einem Park? <span class="wf-opt">(optional)</span>';
+    const chosen = draft.targetPlaceId ? findItem('place', draft.targetPlaceId) : null;
+    if (chosen) {
+        return `<div class="wf-group"><label>${label}</label><div class="park-chosen"><span>${placeStyle(chosen).icon} <strong>${escapeHtml(chosen.name)}</strong></span>` +
+            `<button type="button" data-act="park-clear">✕ Park entfernen</button></div></div>`;
+    }
+    if (!nearbyParks('').length) {
+        return `<div class="wf-group"><label>${label}</label><p class="wf-hint">Im Umkreis von 20 km ist noch kein Park eingetragen. Die Strecke wird als freistehende Strecke angelegt.</p></div>`;
+    }
+    return `<div class="wf-group"><label for="wf-parkSearch">${label}</label>` +
+        `<input type="search" id="wf-parkSearch" placeholder="Park suchen (Name oder Ort) …" autocomplete="off" maxlength="60">` +
+        `<div class="park-results" id="wf-parkResults">${parkResultsHtml('')}</div>` +
+        `<p class="wf-hint">Ohne Auswahl bleibt die Strecke freistehend. Es werden nur Parks im Umkreis von 20 km gezeigt.</p></div>`;
+}
+
+function updateParkResults(query) {
+    const box = wz('wf-parkResults');
+    if (box) box.innerHTML = parkResultsHtml(query);
+}
+
+function pickPark(id) {
+    if (!nearbyParks('').some(x => x.p.id === id)) return;   // nur Parks aus der Umkreis-Suche
+    collectStep();                                           // bereits Getipptes nicht verlieren
+    draft.targetPlaceId = id;
+    saveDraft();
+    renderWizard(true);
 }
 
 function renderBasicsStep() {
@@ -165,7 +210,7 @@ function renderBasicsStep() {
             fChips('difficulty', 'Schwierigkeit', t.difficulty, difficultyOptions(), true) +
             fSelect('wf-trailType', 'Art', t.trailType, Object.keys(trailKinds).map(k => [k, trailKinds[k]])) +
             fArea('wf-description', 'Beschreibung', t.description, { placeholder: 'Untergrund, Highlights, schwierige Stellen …' }) +
-            parkSelectHtml();
+            parkPickerHtml();
     }
     const p = draft.place, isPark = draft.type === 'park';
     return (isPark ? fChips('park-type', 'Art des Parks', p.parkType, Object.keys(parkTypes).map(k => [k, parkTypes[k].icon + ' ' + parkTypes[k].name]), true) : '') +
@@ -213,7 +258,7 @@ function poiRowsEdit() {
     return draft.pois.length
         ? draft.pois.map((o, i) => {
             const k = lookup(poiKinds, o.kind, poiKinds.highlight);
-            return `<div class="wf-row"><span>${k.icon} <strong>${escapeHtml(o.name)}</strong><small>${k.name}</small></span><button type="button" data-act="poi-del" data-index="${i}" aria-label="Punkt löschen">✕</button></div>`;
+            return `<div class="wf-row"><span>${k.icon} <strong>${escapeHtml(o.name)}</strong><small>${k.name}</small></span><button type="button" data-act="poi-del" data-index="${i}" aria-label="Punkt entfernen">🗑️ Entfernen</button></div>`;
         }).join('')
         : `<p class="wf-empty">Noch keine Punkte.</p>`;
 }
@@ -241,7 +286,7 @@ function renderTrailsStep() {
     if (wizardSub) return renderSubForm();
     const rows = draft.trails.length
         ? draft.trails.map((t, i) => `<div class="wf-row"><span>${DIFFICULTY_EMOJI[t.difficulty] || ''} <strong>${escapeHtml(t.name)}</strong><small>${formatLength(pathLengthMeters(t.points))}</small></span>` +
-            `<button type="button" data-act="trail-del" data-index="${i}" aria-label="Strecke löschen">✕</button></div>`).join('')
+            `<button type="button" data-act="trail-del" data-index="${i}" aria-label="Strecke entfernen">🗑️ Entfernen</button></div>`).join('')
         : `<p class="wf-empty">Noch keine Strecken.</p>`;
     return `<p class="wf-hint">Optional: Zeichne Strecken dieses Parks und setze wichtige Punkte. Das geht auch später.</p>` +
         `<h4 class="wf-h">Strecken (${draft.trails.length})</h4>${rows}` +
@@ -302,7 +347,7 @@ function collectStep() {
         if (draft.type === 'trail') {
             const t = draft.trails[0];
             t.name = wval('wf-name'); t.trailType = lookup(trailKinds, wval('wf-trailType'), null) ? wval('wf-trailType') : 'other';
-            t.description = wval('wf-description'); draft.targetPlaceId = wval('wf-targetPlace');
+            t.description = wval('wf-description');
         } else {
             const p = draft.place;
             p.name = wval('wf-name'); p.description = wval('wf-description');
@@ -357,6 +402,9 @@ function initWizard() {
         const btn = e.target.closest('[data-act]');
         if (btn) wizardAction(btn.dataset.act, btn.dataset);
     });
+    body.addEventListener('input', e => {
+        if (e.target && e.target.id === 'wf-parkSearch') updateParkResults(e.target.value);
+    });
     body.addEventListener('change', e => {
         const input = e.target.closest('[data-upload]');
         if (input) handleUpload(input);
@@ -385,6 +433,8 @@ function wizardAction(act, data) {
     else if (act === 'sub-cancel') { wizardSub = null; renderWizard(true); }
     else if (act === 'photo-remove') removeMainPhoto(idx);
     else if (act === 'info-photo-remove') removeInfoPhoto(data.key);
+    else if (act === 'park-pick') pickPark(data.id);
+    else if (act === 'park-clear') { collectStep(); draft.targetPlaceId = ''; saveDraft(); renderWizard(true); }
     else if (act === 'discard') discardDraft();
 }
 

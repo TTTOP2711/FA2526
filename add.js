@@ -102,7 +102,7 @@ function startPickLocation(text, onPick, onCancel) {
 }
 
 function startDrawing(points, onDone, onCancel) {
-    mapTool = { kind: 'draw', points: points.map(p => [p[0], p[1]]), onDone: onDone, onCancel: onCancel };
+    mapTool = { kind: 'draw', points: points.map(p => [p[0], p[1]]), onDone: onDone, onCancel: onCancel, dirty: false };
     renderMapTool();
     redrawDrawing();
     if (mapTool.points.length) map.panTo(mapTool.points[mapTool.points.length - 1]);
@@ -123,9 +123,10 @@ function renderMapTool() {
         const n = mapTool.points.length;
         const len = n > 1 ? formatLength(pathLengthMeters(mapTool.points)) : '0 m';
         bar.innerHTML = `<div class="tool-text">🛤️ Tippe auf die Karte, um Punkte zu setzen.<br><strong>${n} ${n === 1 ? 'Punkt' : 'Punkte'} · ${len}</strong></div>` +
-            `<div class="tool-buttons"><button type="button" data-tool="undo"${n ? '' : ' disabled'}>↩ Zurück</button>` +
-            `<button type="button" data-tool="clear"${n ? '' : ' disabled'}>🗑️</button>` +
-            `<button type="button" data-tool="cancel">✕</button>` +
+            `<div class="tool-buttons">` +
+            `<button type="button" data-tool="undo"${n ? '' : ' disabled'}>↩ Letzten Punkt entfernen</button>` +
+            `<button type="button" data-tool="clear"${n ? '' : ' disabled'}>🗑️ Von vorne beginnen</button>` +
+            `<button type="button" data-tool="cancel">✕ Abbrechen</button>` +
             `<button type="button" class="primary" data-tool="finish"${n > 1 ? '' : ' disabled'}>✓ Fertig</button></div>`;
     }
     bar.classList.add('open');
@@ -152,14 +153,19 @@ function mapToolAction(action) {
     if (!mapTool) return;
     const tool = mapTool;
     if (action === 'cancel') {
+        // Hat man schon gezeichnet, vorher nachfragen (die Zeichnung geht verloren, Vorheriges bleibt erhalten)
+        if (tool.kind === 'draw' && tool.dirty && !confirm('Zeichnung verwerfen?\n\nDie gesetzten Punkte gehen verloren.')) return;
         endMapTool();
         if (tool.onCancel) tool.onCancel();
         return;
     }
     if (tool.kind !== 'draw') return;
-    if (action === 'undo') tool.points.pop();
-    else if (action === 'clear') tool.points = [];
-    else if (action === 'finish') {
+    if (action === 'undo') { tool.points.pop(); tool.dirty = true; }
+    else if (action === 'clear') {
+        if (tool.points.length > 2 && !confirm('Alle Punkte löschen und von vorne beginnen?')) return;
+        tool.points = [];
+        tool.dirty = true;
+    } else if (action === 'finish') {
         if (tool.points.length < 2) return;
         const points = tool.points.slice();
         endMapTool();
@@ -180,6 +186,7 @@ function handleMapClickForAdd(e) {
         tool.onPick(latlng);
     } else {
         mapTool.points.push([latlng.lat, latlng.lng]);
+        mapTool.dirty = true;
         redrawDrawing();
         renderMapTool();
     }
